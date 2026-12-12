@@ -314,6 +314,48 @@ a { color: var(--blue); }
 .faq-cta h2::after { display: none; }
 .faq-cta p { margin: 0 0 22px; color: #cfd5e0; }
 
+/* Long-form document pages */
+
+.doc { max-width: 780px; }
+
+.doc p { margin: 0 0 20px; color: #ddd7cb; font-size: 1.02rem; }
+
+.doc h2 {
+  margin: 44px 0 16px; font-size: 1.28rem; font-weight: 800;
+  letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2;
+}
+
+.doc h2::after {
+  content: ""; display: block; width: 40px; height: 3px;
+  background: var(--red); margin-top: 12px;
+}
+
+.doc h2:first-child { margin-top: 0; }
+
+.doc-list { margin: 0 0 20px; padding: 0; list-style: none; }
+
+.doc-list li {
+  position: relative; padding: 0 0 0 26px; margin-bottom: 12px;
+  color: #d3d9e4; font-size: 1rem;
+}
+
+.doc-list li::before {
+  content: ""; position: absolute; left: 2px; top: 10px;
+  width: 8px; height: 8px; border-radius: 50%; background: var(--red);
+}
+
+.doc a { color: var(--cream); text-decoration-color: var(--red); text-underline-offset: 3px; }
+
+.doc-cta {
+  margin-top: 48px; padding: 30px 26px;
+  background: var(--ink-2); border-left: 3px solid var(--red);
+  border-radius: var(--radius);
+}
+
+.doc-cta h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.doc-cta h2::after { display: none; }
+.doc-cta p { margin: 0 0 20px; }
+
 /* Footer */
 
 .site-footer { padding: 52px 0 40px; border-top: 1px solid rgba(245, 239, 228, 0.12); }
