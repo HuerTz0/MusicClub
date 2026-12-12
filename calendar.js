@@ -1,6 +1,18 @@
 /* Music Club at UCLA — month calendar that reads events.ics */
 
-const ICS_URL = "events.ics";
+/* The club's Google Calendar. The page reads it through the Google Calendar
+   API, which allows reads from a browser. That needs a key. Until one is set,
+   or if a request fails, the page uses events.ics, which a scheduled GitHub
+   job keeps in step with the same calendar. */
+const GOOGLE_CALENDAR_ID =
+  "4fa1cdfc95d7feb9c3016033fec14e8fbeb4ec8844f94a7bf2f35c4afabc73ca@group.calendar.google.com";
+
+/* Paste the API key from Google Cloud here. The key is public once the site is
+   live, so restrict it to your website addresses and to the Calendar API. The
+   calendar must also be public, or the key cannot read it. */
+const GOOGLE_API_KEY = "";
+
+const SAVED_ICS_URL = "events.ics";
 const CLUB_TIME_ZONE = "America/Los_Angeles";
 
 const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -249,18 +261,96 @@ function eventsOnDay(day) {
 
 /* ---------- Loading ---------- */
 
+function fetchCalendar(url) {
+  return fetch(url, { cache: "no-store" }).then((response) => {
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    return response.text();
+  });
+}
+
+/* A date such as 2026-11-20, treated as a day in the club's own time zone. */
+function dateFromYmd(value) {
+  const [y, m, d] = value.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/* Turn one Google Calendar API event into the shape this page draws. */
+function eventFromApi(item) {
+  if (!item || !item.start || (!item.start.dateTime && !item.start.date)) return null;
+
+  const allDay = !item.start.dateTime;
+  const start = allDay
+    ? dateFromYmd(item.start.date)
+    : toClubClock(new Date(item.start.dateTime));
+
+  const rawEnd = item.end && (item.end.dateTime || item.end.date);
+  let end;
+  if (!rawEnd) {
+    end = start;
+  } else if (allDay) {
+    /* The API gives the day after the last day, so step back one day. */
+    end = new Date(dateFromYmd(item.end.date).getTime() - 86400000);
+  } else {
+    end = toClubClock(new Date(item.end.dateTime));
+  }
+
+  return {
+    summary: item.summary || "Event",
+    description: item.description || "",
+    location: item.location || "",
+    start,
+    end,
+    allDay,
+    rule: null
+  };
+}
+
+/* Live events from the club's Google Calendar, two years either side of today. */
+function fetchGoogleEvents() {
+  if (!GOOGLE_API_KEY) {
+    return Promise.reject(new Error("No Google Calendar API key set."));
+  }
+
+  const from = new Date();
+  from.setFullYear(from.getFullYear() - 2);
+  const to = new Date();
+  to.setFullYear(to.getFullYear() + 2);
+
+  const params = new URLSearchParams({
+    key: GOOGLE_API_KEY,
+    singleEvents: "true",
+    orderBy: "startTime",
+    maxResults: "2500",
+    timeMin: from.toISOString(),
+    timeMax: to.toISOString()
+  });
+
+  const url = "https://www.googleapis.com/calendar/v3/calendars/" +
+    encodeURIComponent(GOOGLE_CALENDAR_ID) + "/events?" + params.toString();
+
+  return fetch(url, { cache: "no-store" })
+    .then((response) => {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    })
+    .then((data) => (data.items || []).map(eventFromApi).filter(Boolean));
+}
+
+/* Try the live calendar first, then the saved copy. */
+function loadFromBestSource() {
+  return fetchGoogleEvents().catch(() =>
+    fetchCalendar(SAVED_ICS_URL).then(parseICS)
+  );
+}
+
 function loadEvents() {
   if (!els.status) return;
   els.status.textContent = "Loading events…";
   els.status.hidden = false;
 
-  fetch(ICS_URL)
-    .then((response) => {
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      return response.text();
-    })
-    .then((text) => {
-      events = parseICS(text);
+  loadFromBestSource()
+    .then((list) => {
+      events = list;
       els.status.hidden = true;
       render();
     })
@@ -268,9 +358,10 @@ function loadEvents() {
       els.status.hidden = false;
       els.status.className = "cal-status cal-status-error";
       els.status.innerHTML =
-        "Could not read <code>events.ics</code> (" + error.message + "). " +
-        "If you opened this page from your files, start a local server first: " +
-        "<code>python3 -m http.server</code>.";
+        "Could not load the calendar (" + error.message + "). " +
+        "If you run this site, check the Google Calendar API key in " +
+        "<code>calendar.js</code>, or serve the folder with " +
+        "<code>python3 -m http.server</code> so <code>events.ics</code> can load.";
       render();
     });
 }

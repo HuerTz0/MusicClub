@@ -1,0 +1,36 @@
+name: Refresh the club calendar
+
+# Copies the club's live Google Calendar feed into events.ics, so the saved
+# copy the website falls back to stays current.
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the calendar feed
+        run: |
+          curl -sSL --fail --retry 3 \
+            "https://calendar.google.com/calendar/ical/4fa1cdfc95d7feb9c3016033fec14e8fbeb4ec8844f94a7bf2f35c4afabc73ca%40group.calendar.google.com/private-41af2b5b60b7cfca9b407fb1372a6244/basic.ics" \
+            -o events.ics
+          grep -q "BEGIN:VCALENDAR" events.ics
+
+      - name: Commit the new copy
+        run: |
+          if git diff --quiet -- events.ics; then
+            echo "No change in events.ics"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add events.ics
+          git commit -m "Refresh events.ics from the club calendar"
+          git push
