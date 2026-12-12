@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Calendar | Music Club at UCLA</title>
+<meta name="description" content="Month calendar of Music Club at UCLA events, read from the club's calendar file.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-main">MUSIC CLUB</span>
+      <span class="brand-sub">at ucla</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html#about">About</a>
+      <a href="faq.html">FAQ</a>
+      <a href="index.html#meetings">Meetings &amp; Workshops</a>
+      <a href="event-calendar.html" aria-current="page">Event Calendar</a>
+      <a href="index.html#music">Member Music</a>
+      <a href="index.html#join">Join Us</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Club meetings, Band Night and more</p>
+      <h1>Event Calendar</h1>
+      <p class="lede">The month view below reads the club calendar file. Meetings repeat every Thursday, 7pm&ndash;9pm, in Kerckhoff Hall, Room 152.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+
+      <p class="cal-status" id="cal-status" hidden>Loading events…</p>
+
+      <div class="calendar">
+
+        <div class="cal-bar">
+          <h2 class="cal-title" id="cal-title">Calendar</h2>
+          <div class="cal-controls">
+            <button type="button" class="cal-btn" id="cal-prev" aria-label="Previous month">&lsaquo;</button>
+            <button type="button" class="cal-btn cal-btn-today" id="cal-today">Today</button>
+            <button type="button" class="cal-btn" id="cal-next" aria-label="Next month">&rsaquo;</button>
+          </div>
+        </div>
+
+        <table class="cal-table">
+          <caption class="visually-hidden">Month view of Music Club at UCLA events</caption>
+          <thead>
+            <tr>
+              <th scope="col">Sun</th>
+              <th scope="col">Mon</th>
+              <th scope="col">Tue</th>
+              <th scope="col">Wed</th>
+              <th scope="col">Thu</th>
+              <th scope="col">Fri</th>
+              <th scope="col">Sat</th>
+            </tr>
+          </thead>
+          <tbody id="cal-grid"></tbody>
+        </table>
+
+      </div>
+
+      <div class="cal-detail" id="cal-detail" aria-live="polite">
+        <p class="cal-empty">Pick a day to see the details.</p>
+      </div>
+
+      <div class="cal-foot">
+        <p>Events come from <code>events.ics</code>, the club calendar file. To add an event, edit that file or export a new copy from the club Google Calendar.</p>
+        <a class="btn btn-dark" href="events.ics" download>Download the calendar file</a>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="wrap">
+      <h2>Next events</h2>
+      <ul class="cal-upcoming" id="upcoming-list">
+        <li class="cal-empty">Loading…</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer" id="contact">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">MUSIC CLUB <em>at ucla</em></p>
+      <p><a href="mailto:musicclubucla@gmail.com">musicclubucla@gmail.com</a></p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="https://www.instagram.com/musicclubucla/">Instagram</a>
+      <a href="https://www.tiktok.com/@music_club_at_ucla">TikTok</a>
+      <a href="https://web.groupme.com/join_group/56658842/ZInSCbv6">GroupMe</a>
+      <a href="code-of-conduct.html">Code of Conduct</a>
+      <a href="contact.html">Contact page</a>
+    </nav>
+    <p class="copy">&copy; 2024 by Music Club at UCLA.</p>
+  </div>
+</footer>
+
+<script src="calendar.js"></script>
+</body>
+</html>
