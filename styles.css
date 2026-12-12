@@ -49,8 +49,8 @@ a { color: var(--link); }
 
 .site-header {
   position: sticky; top: 0; z-index: 10;
-  background: rgba(247, 229, 188, 0.94);
-  border-bottom: 1px solid var(--line);
+  background: rgba(31, 100, 128, 0.97);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(6px);
 }
 
@@ -66,10 +66,8 @@ a { color: var(--link); }
 
 .brand-logo {
   width: 72px; height: 72px; flex: none;
-  object-fit: cover; border-radius: 10px;
-  border: 2px solid var(--sky-deep);
-  background: #fff; padding: 4px;
-  box-shadow: 0 1px 0 rgba(27, 67, 86, 0.12);
+  object-fit: cover; border-radius: 8px;
+  border: 0; background: none; padding: 0;
 }
 
 .nav {
@@ -81,20 +79,20 @@ a { color: var(--link); }
 
 .nav-group-end {
   margin-left: auto; padding-left: 22px;
-  border-left: 1px solid var(--line);
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .nav-group-end:first-child { border-left: 0; padding-left: 0; margin-left: auto; }
 
 .nav a {
-  color: var(--ink-soft); text-decoration: none;
+  color: #fff; text-decoration: none;
   font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase;
   padding: 6px 0; border-bottom: 1px solid transparent;
 }
 
-.nav a:hover, .nav a:focus-visible { border-color: var(--sky-deep); color: var(--ink); }
+.nav a:hover, .nav a:focus-visible { border-color: #fff; color: #fff; }
 
-.nav a[aria-current="page"] { color: var(--ink); border-color: var(--sky-deep); }
+.nav a[aria-current="page"] { color: #fff; border-color: #fff; }
 
 /* Hero */
 
@@ -645,7 +643,7 @@ a { color: var(--link); }
   .nav-group { flex-wrap: wrap; gap: 2px 14px; }
   .nav-group-end {
     margin-left: 0; padding-left: 0; border-left: 0;
-    padding-top: 8px; border-top: 1px solid var(--line);
+    padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.3);
   }
   .nav-group-end:first-child { padding-top: 0; border-top: 0; }
   .nav a { font-size: 0.68rem; letter-spacing: 0.08em; padding: 4px 0; }
