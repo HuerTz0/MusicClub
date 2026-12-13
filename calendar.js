@@ -4,12 +4,10 @@
 const GOOGLE_CALENDAR_ID =
   "4fa1cdfc95d7feb9c3016033fec14e8fbeb4ec8844f94a7bf2f35c4afabc73ca@group.calendar.google.com";
 
-/* The key is not in this file. Copy config.example.js to config.js and paste
-   your key there. Git ignores config.js, so the key stays out of the repo. On
-   the live site the key is still visible in the page, so restrict it to your
-   website addresses and to the Calendar API. The calendar must be public. */
-const GOOGLE_API_KEY =
-  (window.CLUB_CONFIG && window.CLUB_CONFIG.GOOGLE_API_KEY) || "";
+/* Paste the API key from Google Cloud here. The key is public once the site is
+   live, so restrict it to your website addresses and to the Calendar API. The
+   calendar must be public, or the key cannot read it. */
+const GOOGLE_API_KEY = "AIzaSyBOpMLRRDSdxQ0j6g090FTYbjpGg8XVFyM";
 
 const CLUB_TIME_ZONE = "America/Los_Angeles";
 const YEARS_BACK = 2;
@@ -181,9 +179,8 @@ function loadEvents() {
     .catch((error) => {
       if (error.message === "no key") {
         showStatus(
-          "This calendar needs a Google Calendar API key. Copy " +
-          "<code>config.example.js</code> to <code>config.js</code> and add " +
-          "your key to show events."
+          "This calendar needs a Google Calendar API key. Add yours to " +
+          "<code>calendar.js</code> to show events."
         );
       } else {
         showStatus(
