@@ -77,11 +77,22 @@ public.
 Events on the calendar page come from Google. Change them in Google Calendar,
 not in this repo.
 
-## Publish the site
+## Published site
+
+- Address: <https://musicclub-5hni2o.freebuff.site>
+- Host: Freebuff Sites (Cloudflare)
+- Site ID: `6800305f-9b37-47f7-bcb5-d0f4ab4edac2`
+
+The site belongs to the Freebuff account that first published it. To update it,
+open this folder in Freebuff, deploy again, and choose the production
+environment. A push to GitHub on its own does not change the live site; someone
+must run a deploy.
+
+## Publish the site somewhere else
 
 Upload the whole folder to any static host: the six pages, `styles.css`,
-`club-info.js`, `calendar.js`, `faq.js` and `images/`. Then add the site address
-to the key restrictions in Google Cloud.
+`club-info.js`, `calendar.js`, `faq.js`, `header.js`, `slide.js` and `images/`.
+Then add the site address to the key restrictions in Google Cloud.
 
 GitHub Pages also works. The published copy needs `calendar.js` with the key in
 it, which means the key becomes public with the repo. If you want the repo to stay
