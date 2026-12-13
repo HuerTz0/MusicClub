@@ -1,2 +1,5 @@
 # Freebuff Desktop internal folder (holds project-id; do not commit)
 /.freebuff/
+
+# The real API key, kept out of the repo. See config.example.js.
+/config.js
