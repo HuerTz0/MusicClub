@@ -1,0 +1,62 @@
+name: Publish the site to GitHub Pages
+
+# Builds the site, writes config.js from the GOOGLE_API_KEY secret, and
+# publishes the result. The key stays out of the repo; only the published
+# copy of config.js holds it.
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the files
+        uses: actions/checkout@v6
+
+      - name: Copy the site into _site
+        run: |
+          mkdir -p _site
+          cp *.html _site/
+          cp styles.css calendar.js _site/
+          cp -R images _site/
+
+      - name: Write config.js from the secret
+        env:
+          KEY: ${{ secrets.GOOGLE_API_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::Add a repository secret named GOOGLE_API_KEY: Settings > Secrets and variables > Actions > New repository secret."
+            exit 1
+          fi
+          printf 'window.CLUB_CONFIG = { GOOGLE_API_KEY: "%s" };\n' "$KEY" > _site/config.js
+
+      - name: Set up Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
