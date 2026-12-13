@@ -322,7 +322,12 @@ a { color: var(--link); }
 
 .faq-item[open] summary { border-bottom: 1px solid var(--line-soft); }
 
-.faq-body { padding: 20px 24px 24px; color: var(--ink-soft); font-size: 0.97rem; }
+.faq-body { overflow: hidden; padding: 20px 24px 24px; color: var(--ink-soft); font-size: 0.97rem; }
+
+/* With the script running, the padding moves inside, so the answer can have
+   a height of 0 when it is closed. */
+.faq-item.is-animated .faq-body { padding: 0; }
+.faq-body-inner { padding: 20px 24px 24px; }
 
 .faq-body p { margin: 0 0 14px; }
 .faq-body p:last-child { margin-bottom: 0; }
