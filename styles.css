@@ -238,10 +238,12 @@ a { color: var(--link); }
   font-size: 1rem; color: var(--ink);
 }
 
-.facts span {
+.facts li > span:first-child {
   min-width: 74px; font-size: 0.72rem; letter-spacing: 0.16em;
   text-transform: uppercase; color: var(--sky-deep); padding-top: 4px;
 }
+
+.facts .fact-value { flex: 1 1 auto; min-width: 0; }
 
 /* Gallery */
 

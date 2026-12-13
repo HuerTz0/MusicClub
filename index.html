@@ -37,7 +37,7 @@
   <section class="hero" id="top">
     <img class="hero-img" src="images/band-night.jpg" alt="Members of Music Club at UCLA playing a live set at Band Night">
     <div class="hero-inner wrap">
-      <p class="eyebrow">Thursdays 7&ndash;9pm &middot; Kerckhoff Hall, Room 152</p>
+      <p class="eyebrow"><span data-club="meeting-days">Thursdays</span> <span data-club="meeting-hours">7pm&ndash;9pm</span> &middot; <span data-club="meeting-place">Kerckhoff Hall, Room 152</span></p>
       <h1><span>MUSIC CLUB</span><em>at ucla</em></h1>
       <p class="lede">Free to join and open to all UCLA students. Jam sessions, performance opportunities, and friendship.</p>
       <div class="cta-row">
@@ -83,11 +83,11 @@
   <section class="section section-alt" id="meetings">
     <div class="wrap two-col">
       <div>
-        <h2>Meetings Every Thursday</h2>
+        <h2>Meetings Every <span data-club="meeting-day">Thursday</span></h2>
         <p class="lead-text">Just drop by. No sign-up, no form, no audition.</p>
         <ul class="facts">
-          <li><span>When</span> Thursdays, 7pm&ndash;9pm</li>
-          <li><span>Where</span> Kerckhoff Hall, Room 152</li>
+          <li><span>When</span> <span class="fact-value" data-club="meeting-when">Thursdays, 7pm&ndash;9pm</span></li>
+          <li><span>Where</span> <span class="fact-value" data-club="meeting-place">Kerckhoff Hall, Room 152</span></li>
           <li><span>Cost</span> Free</li>
         </ul>
         <p class="inline-cta">Questions? Check out our <a href="faq.html">FAQ</a>.</p>
@@ -112,7 +112,7 @@
   <section class="join" id="join">
     <div class="wrap join-inner">
       <h2>JOIN MUSIC CLUB!</h2>
-      <p>Show up on a Thursday, or say hi on GroupMe first. All are welcome.</p>
+      <p>Show up on a <span data-club="meeting-day">Thursday</span>, or say hi on GroupMe first. All are welcome.</p>
       <div class="cta-row">
         <a class="btn btn-light" href="https://web.groupme.com/join_group/56658842/ZInSCbv6">GroupMe</a>
         <a class="btn btn-light" href="https://discord.gg/T6ngDmFxxR">Discord</a>
@@ -142,5 +142,6 @@
   </div>
 </footer>
 
+<script src="club-info.js"></script>
 </body>
 </html>
