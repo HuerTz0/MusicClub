@@ -1,26 +1,22 @@
-/* Music Club at UCLA — month calendar that reads events.ics */
+/* Music Club at UCLA — month calendar, read from the Google Calendar API */
 
-/* The club's Google Calendar. The page reads it through the Google Calendar
-   API, which allows reads from a browser. That needs a key. Until one is set,
-   or if a request fails, the page uses events.ics, which a scheduled GitHub
-   job keeps in step with the same calendar. */
+/* The club's Google Calendar. */
 const GOOGLE_CALENDAR_ID =
   "4fa1cdfc95d7feb9c3016033fec14e8fbeb4ec8844f94a7bf2f35c4afabc73ca@group.calendar.google.com";
 
 /* Paste the API key from Google Cloud here. The key is public once the site is
    live, so restrict it to your website addresses and to the Calendar API. The
-   calendar must also be public, or the key cannot read it. */
+   calendar must be public, or the key cannot read it. */
 const GOOGLE_API_KEY = "";
 
-const SAVED_ICS_URL = "events.ics";
 const CLUB_TIME_ZONE = "America/Los_Angeles";
+const YEARS_BACK = 2;
+const YEARS_AHEAD = 2;
 
-const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"
 ];
-const DAY_CODES = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
 
 let events = [];
 let view = new Date();
@@ -72,16 +68,6 @@ function formatDay(date) {
   });
 }
 
-/* ---------- Reading the .ics file ---------- */
-
-function unescapeText(value) {
-  return value
-    .replace(/\\n/gi, "\n")
-    .replace(/\\,/g, ",")
-    .replace(/\\;/g, ";")
-    .replace(/\\\\/g, "\\");
-}
-
 /* Club times are shown in Los Angeles time, not the visitor's time zone. */
 function toClubClock(instant) {
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -99,198 +85,30 @@ function toClubClock(instant) {
   );
 }
 
-function parseDateValue(value) {
-  const match = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/.exec(value.trim());
-  if (!match) return null;
-  const [, y, mo, d, h, mi, s, utc] = match;
-  const year = Number(y);
-  const month = Number(mo) - 1;
-  const day = Number(d);
-
-  if (h === undefined) {
-    return { date: new Date(year, month, day), allDay: true };
-  }
-
-  const date = utc
-    ? toClubClock(new Date(Date.UTC(year, month, day, Number(h), Number(mi), Number(s || 0))))
-    : new Date(year, month, day, Number(h), Number(mi), Number(s || 0));
-
-  return { date, allDay: false };
-}
-
-function parseRule(value) {
-  const parts = {};
-  for (const chunk of value.split(";")) {
-    const eq = chunk.indexOf("=");
-    if (eq > 0) parts[chunk.slice(0, eq).toUpperCase()] = chunk.slice(eq + 1);
-  }
-
-  let byday = null;
-  if (parts.BYDAY) {
-    byday = parts.BYDAY.split(",")
-      .map((code) => DAY_CODES[code.trim().slice(-2).toUpperCase()])
-      .filter((n) => n !== undefined);
-  }
-
-  const until = parts.UNTIL ? parseDateValue(parts.UNTIL) : null;
-
-  return {
-    freq: (parts.FREQ || "").toUpperCase(),
-    interval: parts.INTERVAL ? Math.max(1, Number(parts.INTERVAL)) : 1,
-    count: parts.COUNT ? Number(parts.COUNT) : null,
-    until: until ? (until.allDay ? addDays(until.date, 1) : until.date) : null,
-    byday
-  };
-}
-
-function parseICS(text) {
-  const lines = text.replace(/\r\n/g, "\n").replace(/\n[ \t]/g, "").split("\n");
-  const result = [];
-  let current = null;
-
-  for (const line of lines) {
-    if (line === "BEGIN:VEVENT") {
-      current = {};
-      continue;
-    }
-    if (line === "END:VEVENT") {
-      if (current && current.DTSTART && current.SUMMARY) {
-        const start = parseDateValue(current.DTSTART.value);
-        const end = current.DTEND ? parseDateValue(current.DTEND.value) : start;
-        if (start) {
-          result.push({
-            summary: unescapeText(current.SUMMARY.value),
-            description: current.DESCRIPTION ? unescapeText(current.DESCRIPTION.value) : "",
-            location: current.LOCATION ? unescapeText(current.LOCATION.value) : "",
-            start: start.date,
-            end: end ? end.date : start.date,
-            allDay: start.allDay,
-            rule: current.RRULE ? parseRule(current.RRULE.value) : null
-          });
-        }
-      }
-      current = null;
-      continue;
-    }
-    if (!current) continue;
-
-    const colon = line.indexOf(":");
-    if (colon < 0) continue;
-    const name = line.slice(0, colon).split(";")[0].toUpperCase();
-    current[name] = { value: line.slice(colon + 1) };
-  }
-
-  return result;
-}
-
-/* ---------- Repeat rules ---------- */
-
-function matchesRule(day, start, rule) {
-  const diffDays = Math.round((day - startOfDay(start)) / 86400000);
-  if (diffDays < 0) return false;
-
-  switch (rule.freq) {
-    case "DAILY":
-      return diffDays % rule.interval === 0;
-
-    case "WEEKLY": {
-      const weeks = Math.floor(diffDays / 7);
-      if (weeks % rule.interval !== 0) return false;
-      const allowed = rule.byday && rule.byday.length ? rule.byday : [start.getDay()];
-      return allowed.includes(day.getDay());
-    }
-
-    case "MONTHLY": {
-      if (day.getDate() !== start.getDate()) return false;
-      const months = (day.getFullYear() - start.getFullYear()) * 12 + (day.getMonth() - start.getMonth());
-      return months % rule.interval === 0;
-    }
-
-    default:
-      return diffDays === 0;
-  }
-}
-
-function expand(event, from, to) {
-  const duration = Math.max(0, event.end - event.start);
-
-  if (!event.rule) {
-    return event.start <= to && event.end >= from ? [event] : [];
-  }
-
-  const found = [];
-  let cursor = startOfDay(event.start);
-  const last = startOfDay(to);
-  let count = 0;
-  let guard = 0;
-
-  while (cursor <= last && guard++ < 5000) {
-    if (event.rule.until && cursor > event.rule.until) break;
-
-    if (matchesRule(cursor, event.start, event.rule)) {
-      count++;
-      if (event.rule.count && count > event.rule.count) break;
-
-      const start = new Date(cursor);
-      start.setHours(event.start.getHours(), event.start.getMinutes(), 0, 0);
-      const end = new Date(start.getTime() + duration);
-
-      if (start <= to && end >= from) {
-        found.push({ ...event, start, end, allDay: event.allDay });
-      }
-    }
-    cursor = addDays(cursor, 1);
-  }
-
-  return found;
-}
-
-function eventsBetween(from, to) {
-  const result = [];
-  for (const event of events) {
-    result.push(...expand(event, from, to));
-  }
-  return result.sort((a, b) => a.start - b.start);
-}
-
-function eventsOnDay(day) {
-  const from = startOfDay(day);
-  const to = new Date(from.getTime() + 86399999);
-  return eventsBetween(from, to);
-}
-
-/* ---------- Loading ---------- */
-
-function fetchCalendar(url) {
-  return fetch(url, { cache: "no-store" }).then((response) => {
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    return response.text();
-  });
-}
-
 /* A date such as 2026-11-20, treated as a day in the club's own time zone. */
 function dateFromYmd(value) {
   const [y, m, d] = value.split("-").map(Number);
   return new Date(y, m - 1, d);
 }
 
-/* Turn one Google Calendar API event into the shape this page draws. */
+/* ---------- Reading the calendar ---------- */
+
+/* Turn one API event into the shape this page draws. */
 function eventFromApi(item) {
-  if (!item || !item.start || (!item.start.dateTime && !item.start.date)) return null;
+  if (!item || item.status === "cancelled") return null;
+  if (!item.start || (!item.start.dateTime && !item.start.date)) return null;
 
   const allDay = !item.start.dateTime;
   const start = allDay
     ? dateFromYmd(item.start.date)
     : toClubClock(new Date(item.start.dateTime));
 
-  const rawEnd = item.end && (item.end.dateTime || item.end.date);
-  let end;
-  if (!rawEnd) {
-    end = start;
-  } else if (allDay) {
-    /* The API gives the day after the last day, so step back one day. */
-    end = new Date(dateFromYmd(item.end.date).getTime() - 86400000);
-  } else {
+  let end = start;
+  if (allDay && item.end && item.end.date) {
+    /* The API gives the day after the last day, so end at the last moment of
+       the last day. This keeps the event on its own days and no later day. */
+    end = new Date(dateFromYmd(item.end.date).getTime() - 1);
+  } else if (!allDay && item.end && item.end.dateTime) {
     end = toClubClock(new Date(item.end.dateTime));
   }
 
@@ -300,21 +118,19 @@ function eventFromApi(item) {
     location: item.location || "",
     start,
     end,
-    allDay,
-    rule: null
+    allDay
   };
 }
 
-/* Live events from the club's Google Calendar, two years either side of today. */
 function fetchGoogleEvents() {
   if (!GOOGLE_API_KEY) {
-    return Promise.reject(new Error("No Google Calendar API key set."));
+    return Promise.reject(new Error("no key"));
   }
 
   const from = new Date();
-  from.setFullYear(from.getFullYear() - 2);
+  from.setFullYear(from.getFullYear() - YEARS_BACK);
   const to = new Date();
-  to.setFullYear(to.getFullYear() + 2);
+  to.setFullYear(to.getFullYear() + YEARS_AHEAD);
 
   const params = new URLSearchParams({
     key: GOOGLE_API_KEY,
@@ -336,11 +152,13 @@ function fetchGoogleEvents() {
     .then((data) => (data.items || []).map(eventFromApi).filter(Boolean));
 }
 
-/* Try the live calendar first, then the saved copy. */
-function loadFromBestSource() {
-  return fetchGoogleEvents().catch(() =>
-    fetchCalendar(SAVED_ICS_URL).then(parseICS)
-  );
+/* ---------- Loading ---------- */
+
+function showStatus(message) {
+  if (!els.status) return;
+  els.status.innerHTML = message;
+  els.status.hidden = false;
+  els.status.className = "cal-status cal-status-error";
 }
 
 function loadEvents() {
@@ -348,22 +166,41 @@ function loadEvents() {
   els.status.textContent = "Loading events…";
   els.status.hidden = false;
 
-  loadFromBestSource()
+  fetchGoogleEvents()
     .then((list) => {
       events = list;
       els.status.hidden = true;
       render();
     })
     .catch((error) => {
-      els.status.hidden = false;
-      els.status.className = "cal-status cal-status-error";
-      els.status.innerHTML =
-        "Could not load the calendar (" + error.message + "). " +
-        "If you run this site, check the Google Calendar API key in " +
-        "<code>calendar.js</code>, or serve the folder with " +
-        "<code>python3 -m http.server</code> so <code>events.ics</code> can load.";
+      if (error.message === "no key") {
+        showStatus(
+          "This calendar needs a Google Calendar API key. Add yours to " +
+          "<code>calendar.js</code> to show events."
+        );
+      } else {
+        showStatus(
+          "Could not load the calendar (" + escapeHTML(error.message) + "). " +
+          "Check that the API key allows this site address, and that the club " +
+          "calendar is set to public."
+        );
+      }
       render();
     });
+}
+
+/* ---------- Questions about the data ---------- */
+
+function eventsBetween(from, to) {
+  return events
+    .filter((event) => event.start <= to && event.end > from)
+    .sort((a, b) => a.start - b.start);
+}
+
+function eventsOnDay(day) {
+  const from = startOfDay(day);
+  const to = new Date(from.getTime() + 86399999);
+  return eventsBetween(from, to);
 }
 
 /* ---------- Drawing ---------- */
@@ -482,7 +319,7 @@ function renderUpcoming() {
 
   if (!upcoming.length) {
     els.upcoming.innerHTML =
-      `<li class="cal-empty">No events in the next year yet. New events go in <code>events.ics</code>.</li>`;
+      `<li class="cal-empty">No events in the next year.</li>`;
     return;
   }
 
