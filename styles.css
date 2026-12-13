@@ -72,7 +72,7 @@ a { color: var(--link); }
   background: rgba(255, 255, 255, 0.16); border-color: #fff;
 }
 
-.site-header.is-closed { display: none; }
+.site-header.is-closed { height: 0; overflow: hidden; border-bottom-width: 0; }
 
 .nav-reopen {
   position: fixed; top: 8px; right: 8px; z-index: 30;

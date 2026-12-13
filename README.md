@@ -21,7 +21,8 @@ server code. Any static host can serve it.
 | `styles.css` | All the styling, including the phone layout |
 | `club-info.js` | The club details: meeting day, time, room, Band Night date and place |
 | `calendar.js` | Reads events from the Google Calendar API and draws the calendar |
-| `faq.js` | Makes the FAQ answers open and close with a smooth change of height |
+| `slide.js` | The one drop-down animation: the FAQ answers and the top bar both use it |
+| `faq.js` | Makes the FAQ answers open and close with `slide.js` |
 | `header.js` | Adds the button that closes the top bar, and the Menu button that brings it back |
 | `images/` | Photos used on the pages |
 

@@ -1,5 +1,6 @@
-/* Lets a visitor close the top bar, and open it again.
-   Both buttons are made here, so the pages stay the same. */
+/* The top bar slides up and down with the shared Slide method (slide.js).
+   The close button and the Menu button are made here, so the pages stay the
+   same. */
 
 (function () {
   const header = document.querySelector(".site-header");
@@ -21,17 +22,27 @@
   openButton.hidden = true;
   document.body.appendChild(openButton);
 
-  function setBar(open) {
-    header.classList.toggle("is-closed", !open);
-    openButton.hidden = open;
+  let closed = false;
 
-    if (open) {
-      closeButton.focus();
-    } else {
+  closeButton.addEventListener("click", () => {
+    if (closed || Slide.isBusy(header)) return;
+    closed = true;
+
+    Slide.up(header, () => {
+      header.classList.add("is-closed");
+      openButton.hidden = false;
       openButton.focus();
-    }
-  }
+    });
+  });
 
-  closeButton.addEventListener("click", () => setBar(false));
-  openButton.addEventListener("click", () => setBar(true));
+  openButton.addEventListener("click", () => {
+    if (!closed || Slide.isBusy(header)) return;
+    closed = false;
+
+    openButton.hidden = true;
+    header.classList.remove("is-closed");
+    Slide.down(header, () => {
+      closeButton.focus();
+    });
+  });
 })();
