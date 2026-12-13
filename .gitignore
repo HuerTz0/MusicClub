@@ -1,2 +1,3 @@
 # Freebuff Desktop internal folder (holds project-id; do not commit)
 /.freebuff/
+/freebuff-sites-build/
