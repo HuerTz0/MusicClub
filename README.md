@@ -22,6 +22,7 @@ server code. Any static host can serve it.
 | `club-info.js` | The club details: meeting day, time, room, Band Night date and place |
 | `calendar.js` | Reads events from the Google Calendar API and draws the calendar |
 | `faq.js` | Makes the FAQ answers open and close with a smooth change of height |
+| `header.js` | Adds the button that closes the top bar, and the Menu button that brings it back |
 | `images/` | Photos used on the pages |
 
 ## Look at the site on your computer

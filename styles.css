@@ -59,6 +59,32 @@ a { color: var(--link); }
   gap: 24px; padding-top: 10px; padding-bottom: 10px;
 }
 
+/* The close button sits in the empty right edge of the bar. */
+.nav-close {
+  position: absolute; top: 6px; right: 6px;
+  width: 26px; height: 26px; display: grid; place-items: center;
+  background: transparent; border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px; color: #fff; font-size: 1rem; line-height: 1;
+  cursor: pointer;
+}
+
+.nav-close:hover, .nav-close:focus-visible {
+  background: rgba(255, 255, 255, 0.16); border-color: #fff;
+}
+
+.site-header.is-closed { display: none; }
+
+.nav-reopen {
+  position: fixed; top: 8px; right: 8px; z-index: 30;
+  padding: 7px 12px; border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 4px; background: rgba(31, 100, 128, 0.97); color: #fff;
+  font: inherit; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; cursor: pointer;
+}
+
+.nav-reopen:hover, .nav-reopen:focus-visible { background: #2c7e9e; border-color: #fff; }
+.nav-reopen[hidden] { display: none; }
+
 .brand {
   flex: none; display: flex; align-items: center;
   text-decoration: none; color: #fff; line-height: 1;
