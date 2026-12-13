@@ -18,8 +18,14 @@ const MONTH_NAMES = [
   "July", "August", "September", "October", "November", "December"
 ];
 
+const CLUB_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  timeZone: CLUB_TIME_ZONE, hour12: false,
+  year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", second: "2-digit"
+});
+
 let events = [];
-let view = new Date();
+let view = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let selected = startOfDay(new Date());
 
 const els = {};
@@ -70,11 +76,7 @@ function formatDay(date) {
 
 /* Club times are shown in Los Angeles time, not the visitor's time zone. */
 function toClubClock(instant) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: CLUB_TIME_ZONE, hour12: false,
-    year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", second: "2-digit"
-  }).formatToParts(instant);
+  const parts = CLUB_FORMATTER.formatToParts(instant);
 
   const p = {};
   for (const part of parts) p[part.type] = part.value;
@@ -104,11 +106,13 @@ function eventFromApi(item) {
     : toClubClock(new Date(item.start.dateTime));
 
   let end = start;
-  if (allDay && item.end && item.end.date) {
+  if (allDay) {
     /* The API gives the day after the last day, so end at the last moment of
        the last day. This keeps the event on its own days and no later day. */
-    end = new Date(dateFromYmd(item.end.date).getTime() - 1);
-  } else if (!allDay && item.end && item.end.dateTime) {
+    end = item.end && item.end.date
+      ? new Date(dateFromYmd(item.end.date).getTime() - 1)
+      : new Date(start.getTime() + 86399999);
+  } else if (item.end && item.end.dateTime) {
     end = toClubClock(new Date(item.end.dateTime));
   }
 
@@ -199,7 +203,8 @@ function eventsBetween(from, to) {
 
 function eventsOnDay(day) {
   const from = startOfDay(day);
-  const to = new Date(from.getTime() + 86399999);
+  /* Use the next midnight, so clock changes do not cut hour off the day. */
+  const to = new Date(startOfDay(addDays(from, 1)).getTime() - 1);
   return eventsBetween(from, to);
 }
 
