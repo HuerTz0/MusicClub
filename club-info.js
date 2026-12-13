@@ -8,7 +8,7 @@ const CLUB_INFO = {
     days: "Thursdays",
     start: "7pm",
     end: "9pm",
-    room: "Kerckhoff Hall, Room 152"
+    room: "Ackerman Student Union, Room 3508"
   },
   bandNight: {
     date: "Friday, November 20, 2026",
