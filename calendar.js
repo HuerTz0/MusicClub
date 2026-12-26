@@ -7,7 +7,7 @@ const GOOGLE_CALENDAR_ID =
 /* Paste the API key from Google Cloud here. The key is public once the site is
    live, so restrict it to your website addresses and to the Calendar API. The
    calendar must be public, or the key cannot read it. */
-const GOOGLE_API_KEY = "AIzaSyBOpMLRRDSdxQ0j6g090FTYbjpGg8XVFyM";
+const GOOGLE_API_KEY = "AIzaSyA3Y6B5F7aNVEf3nKNMtK7dv5opP20uU6E";
 
 const CLUB_TIME_ZONE = "America/Los_Angeles";
 const YEARS_BACK = 2;
