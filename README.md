@@ -88,6 +88,27 @@ open this folder in Freebuff, deploy again, and choose the production
 environment. A push to GitHub on its own does not change the live site; someone
 must run a deploy.
 
+## Edit and publish from any device (Render)
+
+Render builds a site from this GitHub repo and deploys it again on every push to
+`master`. Make edits in the GitHub web editor from any browser or phone, and the
+site updates by itself.
+
+1. Make a free account at <https://render.com> and connect GitHub.
+2. Click **New → Static Site**, pick `HuerTz0/MusicClub`, and allow access to the
+   private repo.
+3. Branch `master`, **Root Directory** empty, **Build Command** empty,
+   **Publish Directory** `.`. Click **Deploy Static Site**.
+4. Open the `onrender.com` address when the deploy finishes.
+5. **Settings → Custom Domains → + Add Custom Domain**: `musicclubucla.com`.
+   Render adds `www` too and redirects it to the root domain.
+6. At the DNS provider: remove `AAAA` records, add an `A` record for the root
+   domain to `216.24.57.1`, and a `CNAME` record for `www` to the site's
+   `onrender.com` address. Then click **Verify** in Render.
+7. In Google Cloud, add the new addresses to the API key's website list:
+   `https://musicclubucla.com/*`, `https://www.musicclubucla.com/*` and
+   `https://<site>.onrender.com/*`.
+
 ## Publish the site somewhere else
 
 Upload the whole folder to any static host: the six pages, `styles.css`,
