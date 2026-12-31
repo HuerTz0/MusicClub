@@ -66,8 +66,12 @@ today, then draws them. To make it work:
 The key sits in a file that the browser downloads, so anyone can read it. Protect
 it in Google Cloud with two restrictions:
 
-- **Application restrictions → Websites**: add your site address, for example
-  `https://yourname.com/*`, and `http://127.0.0.1:8000/*` for local work.
+- **Application restrictions → Websites**: list every address that shows the
+  calendar:
+  - `https://huertz0.github.io/*` for the live site at `/MusicClub/`
+  - `http://127.0.0.1:8000/*` for local work
+  - `https://musicclubucla.com/*` and `https://www.musicclubucla.com/*` after
+    the domain is set up
 - **API restrictions**: allow only the Google Calendar API.
 
 If a request fails, the page shows a short message instead of the events. Check
@@ -77,48 +81,44 @@ public.
 Events on the calendar page come from Google. Change them in Google Calendar,
 not in this repo.
 
-## Published site
+## Live site (GitHub Pages)
 
-- Address: <https://musicclub-5hni2o.freebuff.site>
-- Host: Freebuff Sites (Cloudflare)
-- Site ID: `6800305f-9b37-47f7-bcb5-d0f4ab4edac2`
+- Address: <https://huertz0.github.io/MusicClub/>
+- Host: GitHub Pages, from this public repo
+- Source: branch `master`, folder `/ (root)`
+- HTTPS: enforced
 
-The site belongs to the Freebuff account that first published it. To update it,
-open this folder in Freebuff, deploy again, and choose the production
-environment. A push to GitHub on its own does not change the live site; someone
-must run a deploy.
+Every push to `master` updates the live site in about one minute. You can edit
+from any browser or phone: open the repo on GitHub, change a file, and click
+**Commit changes**. After a change to `calendar.js` or the API key, open the
+Event Calendar page and check that the events show.
 
-## Edit and publish from any device (Render)
+## Add a custom domain later
 
-Render builds a site from this GitHub repo and deploys it again on every push to
-`master`. Make edits in the GitHub web editor from any browser or phone, and the
-site updates by itself.
+1. In the repo: **Settings → Pages → Custom domain**, type `musicclubucla.com`
+   and click **Save**.
+2. At the domain seller's DNS settings, add four `A` records for the root domain
+   (`@`): `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and
+   `185.199.111.153`. Add one `CNAME` record for `www` with the value
+   `huertz0.github.io`.
+3. Wait for the DNS records to spread, then in **Settings → Pages** tick
+   **Enforce HTTPS**.
+4. In Google Cloud, add `https://musicclubucla.com/*` and
+   `https://www.musicclubucla.com/*` to the API key's website list.
 
-1. Make a free account at <https://render.com> and connect GitHub.
-2. Click **New → Static Site**, pick `HuerTz0/MusicClub`, and allow access to the
-   private repo.
-3. Branch `master`, **Root Directory** empty, **Build Command** empty,
-   **Publish Directory** `.`. Click **Deploy Static Site**.
-4. Open the `onrender.com` address when the deploy finishes.
-5. **Settings → Custom Domains → + Add Custom Domain**: `musicclubucla.com`.
-   Render adds `www` too and redirects it to the root domain.
-6. At the DNS provider: remove `AAAA` records, add an `A` record for the root
-   domain to `216.24.57.1`, and a `CNAME` record for `www` to the site's
-   `onrender.com` address. Then click **Verify** in Render.
-7. In Google Cloud, add the new addresses to the API key's website list:
-   `https://musicclubucla.com/*`, `https://www.musicclubucla.com/*` and
-   `https://<site>.onrender.com/*`.
+After the domain works, GitHub Pages redirects the `huertz0.github.io/MusicClub/`
+address to it.
 
 ## Publish the site somewhere else
 
-Upload the whole folder to any static host: the six pages, `styles.css`,
-`club-info.js`, `calendar.js`, `faq.js`, `header.js`, `slide.js` and `images/`.
-Then add the site address to the key restrictions in Google Cloud.
+Any static host can serve the folder: the six pages, `styles.css`, `club-info.js`,
+`calendar.js`, `faq.js`, `header.js`, `slide.js` and `images/`. Add the new
+address to the API key's website list in Google Cloud.
 
-GitHub Pages also works. The published copy needs `calendar.js` with the key in
-it, which means the key becomes public with the repo. If you want the repo to stay
-free of the key, publish with a GitHub Actions workflow that writes the key from a
-repository secret while it publishes.
+The key is in `calendar.js` in plain text, so anyone who reads the repo or the live
+site can see it. The website and API restrictions in Google Cloud are what keep
+the key safe. A free GitHub Pages site needs a public repo; a private repo needs
+a paid GitHub plan.
 
 ## Notes
 
